@@ -1,0 +1,34 @@
+import redis
+from fastapi import FastAPI, Depends
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.db import get_db
+
+app = FastAPI(title="FinPulse+")
+
+
+@app.get("/health")
+def health(db: Session = Depends(get_db)):
+
+    try:
+        db.execute(text("SELECT 1"))
+        db_status = "ok"
+    except Exception as e:
+        db_status = f"error: {type(e).__name__}"
+
+    try:
+        redis.Redis.from_url(settings.redis_url).ping()
+        redis_status = "ok"
+    except Exception as e:
+        redis_status = f"error: {type(e).__name__}"
+
+    llm_status = {
+        "groq": "key_set" if settings.groq_api_key else "missing",
+        "nvidia": "key_set" if settings.nvidia_api_key else "missing",
+        "gemini": "key_set" if settings.gemini_api_key else "missing",
+        "cerebras": "key_set" if settings.cerebras_api_key else "missing",
+    }
+
+    return {"db": db_status, "redis": redis_status, "llm": llm_status}
