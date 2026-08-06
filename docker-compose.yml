@@ -59,6 +59,7 @@ services:
       - ./app:/code/app
       - ./migrations:/code/migrations
       - ./alembic.ini:/code/alembic.ini
+      - ./data:/code/data
     depends_on:
       db:
         condition: service_healthy
