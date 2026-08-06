@@ -1,6 +1,6 @@
 # FinPulse+ — Arxitektura Sənədi
 
-> Mərhələ C · versiya 1.1
+> Mərhələ C · versiya 1.2
 > Bu sənəd repo-nun kökündə `ARCHITECTURE.md` kimi saxlanılır və sprintlər boyunca yenilənir.
 
 ---
@@ -70,7 +70,7 @@ flowchart TB
     EMB --> PG
 
     subgraph SRC[Adapter qatı — BaseSource]
-      S1[PdfSource]
+      S1[FileSource]
       S2[ApiSource]
       S3[WebSource]
       S4[FakeDataSource]
@@ -80,6 +80,8 @@ flowchart TB
 ```
 
 **Axının bir cümləlik izahı:** hər şey FastAPI-dən keçir — n8n heç vaxt birbaşa DB-yə toxunmur, yalnız HTTP çağırır. Səbəb: biznes məntiqi bir yerdə qalır, n8n isə yalnız *nə vaxt* və *nə qədər cəhdlə* sualına cavab verir.
+
+**Adapter prinsipi:** adapter «haradan gəlir» sualına cavab verir, «hansı formatdadır» sualına yox. `.pdf`, `.txt`, `.md` — hamısı eyni qovluqdan gəlir, ona görə hamısı `FileSource`-un içindədir: uzantıya baxılır və uyğun oxuyucu seçilir. Yeni format üçün yeni adapter yazılmır, `FileSource`-a bir sətir əlavə olunur.
 
 ---
 
@@ -92,7 +94,7 @@ flowchart TB
 | 3 | CRUD qatı | SQLAlchemy Session, `session.get()` + 404 nümunəsi | Python ilə DB | **Mən** |
 | 4 | API qatı | FastAPI + Pydantic v2 | FastAPI + Pydantic | **Mən** |
 | 5 | Cache qatı | Redis (`redis-py`), dekorator əsaslı | DB inteqrasiyası və Redis caching | **Mən** |
-| 6 | Adapterlər | `BaseSource` ABC + 4 realizasiya | Python OOP + API inteqrasiyası | **Mən** (2 ədəd), qalanı skelet |
+| 6 | Adapterlər | `BaseSource` ABC + 4 realizasiya (`FileSource` uzantıya görə pdf/txt/md oxuyur) | Python OOP + API inteqrasiyası | **Mən** (2 ədəd), qalanı skelet |
 | 7 | RAG pipeline | chunker → embedder → pgvector → retriever → reranker | RAG + Memory | **Mən** |
 | 8 | Embedding / rerank modeli | `sentence-transformers`, lokal | RAG + Memory | AI-assisted (wrapper) |
 | 9 | LLM çağırışları | Provayder zənciri: Groq (primary) → NVIDIA → Gemini → Cerebras | GenAI, Groq API | **Mən** |
@@ -162,7 +164,7 @@ flowchart TB
 | `id` | `BIGSERIAL PK` | |
 | `collection` | `VARCHAR(30) NOT NULL` | `regulations` / `internal_procedures` |
 | `title` | `VARCHAR(200) NOT NULL` | |
-| `source_type` | `VARCHAR(10) NOT NULL` | pdf / api / web / fake |
+| `source_type` | `VARCHAR(10) NOT NULL` | file / api / web / fake |
 | `source_ref` | `TEXT NOT NULL` | fayl yolu və ya URL |
 | `version` | `INT NOT NULL DEFAULT 1` | |
 | `content_hash` | `CHAR(64) NOT NULL` | SHA-256 — diff məntiqinin özəyi |
@@ -296,7 +298,7 @@ HealthOut       db: str
                 redis: str
                 llm: dict[str, str]       # {"groq":"ok","nvidia":"ok",...}
 
-ImportIn        source: Literal["fake","pdf","api","web"]
+ImportIn        source: Literal["fake","file","api","web"]
                 limit: int = 100          (ge=1, le=1000)
                 since: datetime | None
 
@@ -664,7 +666,7 @@ finpulse/
 │  ├─ sources/
 │  │  ├─ base.py                  # BaseSource ABC, Document dataclass
 │  │  ├─ fake_source.py           # ✅ Sprint 2
-│  │  ├─ pdf_source.py            # ✅ Sprint 2
+│  │  ├─ file_source.py           # ✅ Sprint 2 — pdf / txt / md, uzantiya gore
 │  │  ├─ api_source.py            # skelet → NotImplementedError
 │  │  └─ web_source.py            # skelet → NotImplementedError
 │  │
