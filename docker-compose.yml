@@ -57,6 +57,8 @@ services:
       - "8000:8000"
     volumes:
       - ./app:/code/app
+      - ./migrations:/code/migrations
+      - ./alembic.ini:/code/alembic.ini
     depends_on:
       db:
         condition: service_healthy
