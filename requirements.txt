@@ -13,3 +13,4 @@ pgvector
 sentence-transformers
 python-multipart
 pypdf
+openai
