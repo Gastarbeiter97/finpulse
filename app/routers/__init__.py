@@ -1,1 +1,1 @@
-from app.routers import transactions
+from app.routers import transactions, alerts
