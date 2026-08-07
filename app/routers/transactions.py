@@ -1,15 +1,13 @@
 import time
 from datetime import date
-
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
 from app.db import get_db
 from app.models import Account, Transaction, Alert
 from app.schemas import ImportIn, ImportOut, TransactionOut
 from app.sources import FakeDataSource, RawTransaction
-from app.services import AccountProfile, build_profile, evaluate
+from app.services import AccountProfile, build_profile, evaluate, categorize_pending
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -108,3 +106,11 @@ def list_transactions(
         stmt = stmt.where(Transaction.country == country)
     stmt = stmt.limit(limit)
     return db.scalars(stmt).all()
+
+@router.post("/categorize")
+def categorize(db: Session = Depends(get_db), limit: int = Query(default=100, ge=1, le=500)):
+    count = categorize_pending(db, limit)
+    return {"categorized": count}
+    # TODO: categorize_pending(db, limit) çağır
+    # TODO: {"categorized": <nəticə>} qaytar
+    ...
