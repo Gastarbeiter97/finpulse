@@ -16,6 +16,7 @@ class ImportOut(BaseModel):
     imported: int
     skipped_duplicates: int
     elapsed_ms: int
+    alerts_created: int
 
 
 class TransactionOut(BaseModel):

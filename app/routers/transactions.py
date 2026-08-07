@@ -6,9 +6,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import Account, Transaction
+from app.models import Account, Transaction, Alert
 from app.schemas import ImportIn, ImportOut, TransactionOut
 from app.sources import FakeDataSource, RawTransaction
+from app.services import AccountProfile, build_profile, evaluate
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -46,6 +47,8 @@ def import_transactions(payload: ImportIn, db: Session = Depends(get_db)):
 
     imported = 0
     skipped = 0
+    profiles: dict[int, AccountProfile] = {}
+    alerts_created = 0
 
     for r in raw_list:
         if r.external_id in existing:
@@ -68,13 +71,31 @@ def import_transactions(payload: ImportIn, db: Session = Depends(get_db)):
         )
 
         db.add(tx)
+
+
+        if account.id not in profiles:
+            profiles[account.id] = build_profile(db, account.id)
+
+        db.flush()
+        
+        codes, score, severity = evaluate(tx, profiles[account.id])
+
+        if codes:
+            db.add(Alert(
+            transaction_id = tx.id,
+            rule_codes = codes,
+            score = score,
+            severity = severity,
+            ))
+            alerts_created += 1
+
         imported += 1
         existing.add(r.external_id)
     db.commit()
 
     elapsed = int((time.perf_counter() - started) * 1000)
 
-    return ImportOut(imported=imported, skipped_duplicates=skipped, elapsed_ms=elapsed)
+    return ImportOut(imported=imported, skipped_duplicates=skipped, elapsed_ms=elapsed, alerts_created=alerts_created)
 
 @router.get("", response_model=list[TransactionOut])
 def list_transactions(
