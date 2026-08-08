@@ -2,7 +2,7 @@ import redis
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-
+from fastapi.staticfiles import StaticFiles
 from app.config import settings
 from app.db import get_db
 from app.routers import transactions, alerts, stats, documents, ask
@@ -15,6 +15,7 @@ app.include_router(alerts.router)
 app.include_router(stats.router)
 app.include_router(documents.router)
 app.include_router(ask.router)
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
 
 @app.get("/health")
 def health(db: Session = Depends(get_db)):
