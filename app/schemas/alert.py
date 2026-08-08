@@ -23,3 +23,22 @@ class AlertDetailOut(BaseModel):
     """Alert with its transaction."""
     alert: AlertOut
     transaction: TransactionOut
+
+class SourceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    collection: str
+    chunk_id: int
+    similarity: Decimal | None = None
+
+
+class ExplanationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    alert_id: int
+    explanation: str | None
+    prompt_version: str
+    provider: str
+    model: str
+    latency_ms: int | None
+    sources: list[SourceOut] = []

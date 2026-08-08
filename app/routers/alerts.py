@@ -3,8 +3,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import Alert, Transaction
-from app.schemas import AlertDetailOut, AlertOut
+from app.models import Alert, Transaction, AlertSource
+from app.schemas import AlertDetailOut, AlertOut, ExplanationOut, SourceOut
+from app.services.explainer import explain_alert
 
 router = APIRouter(prefix="/alerts", tags=["alerts"])
 
@@ -31,3 +32,21 @@ def get_alert(alert_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Alert not found")
     tx = db.get(Transaction, alert.transaction_id)
     return AlertDetailOut(alert=alert, transaction=tx)
+
+@router.post("/{alert_id}/explain", response_model=ExplanationOut)
+def explain(alert_id: int, db: Session = Depends(get_db)):
+    alert = db.get(Alert, alert_id)
+    if alert is None:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    tx = db.get(Transaction, alert.transaction_id)
+    expl = explain_alert(db, alert, tx)
+
+    stmt = select(AlertSource).where(AlertSource.explanation_id == expl.id)
+    sources = db.scalars(stmt).all()
+
+    return ExplanationOut(
+        alert_id=expl.alert_id, explanation=expl.explanation,
+        prompt_version=expl.prompt_version, provider=expl.provider,
+        model=expl.model, latency_ms=expl.latency_ms,
+        sources=[SourceOut.model_validate(s) for s in sources],
+    )
