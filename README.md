@@ -140,7 +140,7 @@ Everything runs locally in Docker. No paid cloud dependency.
 ## Running it
 
 ```bash
-git clone <repo>
+git clone https://github.com/Gastarbeiter97/finpulse.git
 cd finpulse
 cp .env.example .env        # add at least GROQ_API_KEY
 docker compose up -d --build
