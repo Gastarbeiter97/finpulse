@@ -1,0 +1,49 @@
+- id: 1
+  question: "Gecə saatında böyük məbləğli köçürmə hansı qaydanı pozur?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 2
+  question: "Müştəri yeni ölkədən əməliyyat edəndə nə etmək lazımdır?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 3
+  question: "Alert yaranandan sonra neçə saat ərzində baxılmalıdır?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 4
+  question: "Hansı hallarda compliance şöbəsinə eskalasiya olunur?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 5
+  question: "5000 AZN-dən yuxarı köçürmələr üçün tələb nədir?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 6
+  question: "Əsaslandırma sənədi kimə təqdim olunur?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 7
+  question: "Score 8.0-dan yuxarı olan alert-lə nə edilir?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 8
+  question: "180 gün ərzində əməliyyat aparılmayan ölkə riski nədir?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 9
+  question: "Gecə saatı əməliyyatları üçün əlavə yoxlama tələb olunurmu?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
+
+- id: 10
+  question: "Yüksək riskli tranzaksiya necə sənədləşdirilir?"
+  expect_regulation: "aml-qaydalari"
+  expect_procedure: "monitorinq-proseduru"
