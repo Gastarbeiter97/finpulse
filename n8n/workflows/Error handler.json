@@ -1,0 +1,56 @@
+{
+  "name": "Error handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5b1898f2-b10d-4683-b4bb-99af402e49d6",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nreturn [{ json: {\n  level: 'error',\n  workflow: e.workflow?.name || 'unknown',\n  node: e.execution?.lastNodeExecuted || 'unknown',\n  message: e.execution?.error?.message || 'no message',\n  executionUrl: e.execution?.url || null,\n  at: new Date().toISOString(),\n} }];"
+      },
+      "id": "bb169046-fb48-48b6-bef2-8fb491e1399f",
+      "name": "Xətanı formatla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Xətanı formatla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "aa887d18-af64-431f-b357-31e827672e2a",
+  "meta": {
+    "instanceId": "ccb8449316097f669cc54d28e14ff8433c1e5acd17f2b070913763e9c723eb68"
+  },
+  "nodeGroups": [],
+  "id": "y2w72cA6mDKOMvUL",
+  "tags": []
+}

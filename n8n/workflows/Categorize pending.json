@@ -1,0 +1,129 @@
+{
+  "name": "Categorize pending",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "aa95a237-5026-4189-b32b-7fc5963879e6",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/transactions/categorize",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "17f52ef5-16b5-46f7-b3ba-fc34aaf10748",
+      "name": "POST /transactions/categorize",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        256,
+        -80
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 10000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nreturn [{ json: {\n  level: 'info',\n  message: `${d.categorized} tranzaksiya kateqoriyalaşdırıldı`,\n  at: new Date().toISOString(),\n} }];"
+      },
+      "id": "8c387920-d97d-457a-a0b4-b0bc029233f6",
+      "name": "Nəticə",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nreturn [{ json: {\n  level: 'error',\n  workflow: 'categorize_pending',\n  message: err.error?.message || err.message || 'categorize failed',\n  at: new Date().toISOString(),\n} }];"
+      },
+      "id": "5d8caa5c-6f42-4483-9324-248c94ba4342",
+      "name": "Kateqoriya xətası",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        48
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "POST /transactions/categorize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /transactions/categorize": {
+      "main": [
+        [
+          {
+            "node": "Nəticə",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kateqoriya xətası",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "y2w72cA6mDKOMvUL",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "36869864-53f8-45ff-8630-127b9d5905e9",
+  "meta": {
+    "instanceId": "ccb8449316097f669cc54d28e14ff8433c1e5acd17f2b070913763e9c723eb68"
+  },
+  "nodeGroups": [],
+  "id": "W1Zbc4VDljoLpkvW",
+  "tags": []
+}
