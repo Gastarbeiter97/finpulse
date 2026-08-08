@@ -1,0 +1,8 @@
+İstifadəçi sualını təsnif et.
+
+SQL_QUERY  — cavab rəqəm, say, cəm, siyahı və ya tarix aralığı tələb edirsə
+DOC_QUERY  — cavab qayda, prosedur, tələb və ya "niyə/hansı qayda" tələb edirsə
+UNKNOWN    — heç birinə uyğun deyilsə
+
+Yalnız JSON qaytar, ``` işlətmə:
+{"route": "SQL_QUERY", "reason": "10 sözdən qısa"}

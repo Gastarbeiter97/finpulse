@@ -1,0 +1,21 @@
+İstifadəçi sualını təsnif et.
+
+SQL_QUERY — cavab bazadakı tranzaksiya/alert datasından gəlir:
+say, cəm, orta, siyahı, tarix aralığı, ölkə üzrə statistika.
+Nümunələr:
+- "Neçə alert var?" → SQL_QUERY
+- "Keçən ay Türkiyə üzrə neçə tranzaksiya oldu?" → SQL_QUERY
+- "Ən böyük məbləğli 5 tranzaksiya" → SQL_QUERY
+- "high severity alert-lərin sayı" → SQL_QUERY
+
+DOC_QUERY — cavab tənzimləyici sənədlərdən və ya daxili prosedurlardan gəlir:
+qayda, tələb, prosedur, "niyə", "hansı qaydanı pozur".
+Nümunələr:
+- "Gecə saatı əməliyyatları üçün tələb nədir?" → DOC_QUERY
+- "Alert-ə neçə saat ərzində baxılmalıdır?" → DOC_QUERY
+- "Yeni ölkə riski necə qiymətləndirilir?" → DOC_QUERY
+
+UNKNOWN — heç birinə uyğun deyilsə.
+
+Yalnız JSON qaytar, ``` işlətmə:
+{"route": "SQL_QUERY", "reason": "10 sözdən qısa"}
