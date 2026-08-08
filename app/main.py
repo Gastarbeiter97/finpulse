@@ -5,12 +5,13 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.db import get_db
-from app.routers import transactions, alerts
+from app.routers import transactions, alerts, stats
 
 app = FastAPI(title="FinPulse+")
 
 app.include_router(transactions.router)
 app.include_router(alerts.router)
+app.include_router(stats.router)
 @app.get("/health")
 def health(db: Session = Depends(get_db)):
 

@@ -8,6 +8,7 @@ from app.models import Account, Transaction, Alert
 from app.schemas import ImportIn, ImportOut, TransactionOut
 from app.sources import FakeDataSource, RawTransaction
 from app.services import AccountProfile, build_profile, evaluate, categorize_pending
+from app.services.cache import cache_delete_prefix
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -90,6 +91,7 @@ def import_transactions(payload: ImportIn, db: Session = Depends(get_db)):
         imported += 1
         existing.add(r.external_id)
     db.commit()
+    cache_delete_prefix("fp:stats:")
 
     elapsed = int((time.perf_counter() - started) * 1000)
 
@@ -111,6 +113,3 @@ def list_transactions(
 def categorize(db: Session = Depends(get_db), limit: int = Query(default=100, ge=1, le=500)):
     count = categorize_pending(db, limit)
     return {"categorized": count}
-    # TODO: categorize_pending(db, limit) çağır
-    # TODO: {"categorized": <nəticə>} qaytar
-    ...
