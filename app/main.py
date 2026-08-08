@@ -15,7 +15,8 @@ app.include_router(alerts.router)
 app.include_router(stats.router)
 app.include_router(documents.router)
 app.include_router(ask.router)
-app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
+app.mount("/app", StaticFiles(directory="frontend/app", html=True), name="dashboard")
+app.mount("/", StaticFiles(directory="frontend", html=True), name="landing")
 
 @app.get("/health")
 def health(db: Session = Depends(get_db)):

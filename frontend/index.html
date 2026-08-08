@@ -3,343 +3,223 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FinPulse+ · Monitorinq konsolu</title>
+<title>FinPulse+ — Mənbəli tranzaksiya monitorinqi</title>
+<meta name="description" content="Şübhəli tranzaksiyanı tapmaq qaydadır. Onu əsaslandırmaq iş günüdür. FinPulse+ həmin sənədləşdirməni mənbə göstərərək yazır.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* ============ tokens ============ */
 :root{
-  /* isti tund fon */
-  --bg:#0F0C0B;
-  --s1:#181413;      /* panel */
-  --s2:#221C1A;      /* raised */
-  --s3:#2C2523;      /* hover */
-  --line:#332B27;
-  --line-soft:#251F1D;
-
-  /* text */
-  --fg:#E4DCD6;
-  --fg-strong:#FAF6F3;
-  --fg-mute:#9A8C84;
-  --fg-faint:#6E625C;
-
-  /* accent — terrakota, YALNIZ sistem elementlerinde */
-  --accent:#D97757;
-  --accent-2:#A9553A;
-  --accent-glow:rgba(217,119,87,.14);
-
-  /* risk — narincidan qesden aralanib */
-  --low:#6F8598;     /* boz-mavi: reng yoxdur = narahatliq yoxdur */
-  --med:#E3BE3E;     /* qizili-sari, narincidan daha sari */
-  --high:#D4413C;    /* temiz qirmizi, narincidan uzaq */
-
-  --reg:#84AACB;
-  --proc:#B79BD4;
-
-  /* scale */
-  --r-sm:4px; --r-md:7px; --r-lg:11px;
-  --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:32px; --sp7:48px;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 32px -14px rgba(0,0,0,.7);
-  --ring:0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  --bg:#0F0C0B; --s1:#181413; --s2:#221C1A; --s3:#2C2523;
+  --line:#332B27; --line-soft:#251F1D;
+  --fg:#E4DCD6; --fg-strong:#FAF6F3; --fg-mute:#9A8C84; --fg-faint:#6E625C;
+  --accent:#D97757; --accent-2:#A9553A; --accent-glow:rgba(217,119,87,.14);
+  --low:#6F8598; --med:#E3BE3E; --high:#D4413C;
+  --r-sm:4px; --r-md:8px; --r-lg:14px; --r-xl:20px;
   --ease:cubic-bezier(.4,.14,.3,1);
-
-  --h-head:57px;
-  --h-strip:78px;
+  --max:1140px;
 }
-
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
   background:var(--bg);color:var(--fg);
-  font:400 14px/1.55 'Space Grotesk',system-ui,-apple-system,sans-serif;
-  -webkit-font-smoothing:antialiased;
-  overflow:hidden;
+  font:400 16px/1.65 'Space Grotesk',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
-/* ince isti hale — fonun olu gorunmemesi ucun */
-body::before{
-  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:
-    radial-gradient(680px 300px at 12% -6%, rgba(217,119,87,.09), transparent 70%),
-    radial-gradient(560px 260px at 88% 0%, rgba(169,85,58,.06), transparent 70%);
-}
-header,.strip,.shell,.drawer,.toasts{position:relative;z-index:1}
-.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-:focus-visible{outline:none;box-shadow:var(--ring);border-radius:var(--r-sm)}
-::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-track{background:transparent}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent);border-radius:var(--r-sm)}
+::selection{background:var(--accent);color:#2A120A}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:var(--s3);border-radius:5px;border:2px solid var(--bg)}
-::-webkit-scrollbar-thumb:hover{background:#3B322D}
 
-/* ============ primitives ============ */
-.eyebrow{
-  font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--fg-faint);
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+@media(max-width:640px){.wrap{padding:0 20px}}
+
+.eyebrow{font:600 11px/1 'Space Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--fg-mute)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.btn{
+  display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  font:600 14.5px/1 'Space Grotesk',sans-serif;
+  padding:14px 22px;border-radius:var(--r-md);border:1px solid var(--line);
+  background:var(--s2);color:var(--fg);
+  transition:background .18s var(--ease),border-color .18s var(--ease),transform .12s var(--ease),color .18s var(--ease);
 }
-button{
-  font:500 13px/1 'Space Grotesk',sans-serif;cursor:pointer;
-  display:inline-flex;align-items:center;gap:7px;
-  background:var(--s2);color:var(--fg);border:1px solid var(--line);
-  padding:8px 13px;border-radius:var(--r-md);
-  transition:background .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .1s var(--ease);
-}
-button:hover:not(:disabled){background:var(--s3);border-color:#40352F;color:var(--fg-strong)}
-button:active:not(:disabled){transform:translateY(1px)}
-button:disabled{opacity:.45;cursor:not-allowed}
+.btn:hover{background:var(--s3);border-color:#40352F;color:var(--fg-strong);text-decoration:none}
+.btn:active{transform:translateY(1px)}
 .btn-primary{
   background:linear-gradient(180deg,var(--accent) 0%,#C4664A 100%);
-  border-color:transparent;color:#2A120A;font-weight:600;
-  box-shadow:0 1px 0 rgba(255,255,255,.14) inset, 0 6px 18px -10px var(--accent);
+  border-color:transparent;color:#2A120A;
+  box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 10px 30px -14px var(--accent);
 }
-.btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#E68867 0%,var(--accent) 100%);border-color:transparent;color:#2A120A}
-.btn-ghost{background:transparent;border-color:transparent;color:var(--fg-mute);padding:7px 9px}
-.btn-ghost:hover:not(:disabled){background:var(--s2);color:var(--fg)}
-.icon{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary:hover{background:linear-gradient(180deg,#E68867 0%,var(--accent) 100%);color:#2A120A}
+.icon{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-.tag{
-  display:inline-flex;align-items:center;
-  font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.04em;
-  padding:4px 7px;border-radius:var(--r-sm);
-  background:var(--s2);border:1px solid var(--line-soft);color:var(--fg-mute);
+/* ---------- nav ---------- */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  backdrop-filter:blur(14px);background:rgba(15,12,11,.72);
+  border-bottom:1px solid transparent;transition:border-color .25s var(--ease),background .25s var(--ease);
 }
-.pill{
-  display:inline-flex;align-items:center;gap:5px;
-  font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;
-  padding:4px 9px;border-radius:100px;border:1px solid;
-}
-.pill.low{color:var(--low);border-color:color-mix(in srgb,var(--low) 45%,transparent);background:color-mix(in srgb,var(--low) 10%,transparent)}
-.pill.medium{color:var(--med);border-color:color-mix(in srgb,var(--med) 45%,transparent);background:color-mix(in srgb,var(--med) 10%,transparent)}
-.pill.high{color:var(--high);border-color:color-mix(in srgb,var(--high) 45%,transparent);background:color-mix(in srgb,var(--high) 10%,transparent)}
-
-/* ============ header ============ */
-header{
-  height:var(--h-head);display:flex;align-items:center;gap:var(--sp4);
-  padding:0 var(--sp5);border-bottom:1px solid var(--line);
-  background:linear-gradient(180deg,#1C1614 0%,var(--s1) 100%);
-  position:relative;z-index:30;
-}
-.brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;color:var(--fg-strong);letter-spacing:-.02em}
-.brand .mark{
-  width:24px;height:24px;border-radius:var(--r-sm);flex:none;
-  background:linear-gradient(148deg,#E88B69 0%,var(--accent-2) 100%);box-shadow:0 4px 14px -6px var(--accent);
-  display:grid;place-items:center;
-}
-.brand .mark svg{width:14px;height:14px;stroke:#2A120A;stroke-width:2.3}
+nav.stuck{border-bottom-color:var(--line);background:rgba(15,12,11,.92)}
+.nav-in{max-width:var(--max);margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1 'Space Grotesk',sans-serif;color:var(--fg-strong);letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.mark{width:27px;height:27px;border-radius:6px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(148deg,#E88B69 0%,var(--accent-2) 100%);
+  box-shadow:0 5px 16px -6px var(--accent)}
+.mark svg{width:16px;height:16px;stroke:#2A120A;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .brand em{font-style:normal;color:var(--accent)}
-.brand-sub{color:var(--fg-faint);font-size:12.5px;border-left:1px solid var(--line);padding-left:var(--sp4);margin-left:-4px}
-@media(max-width:760px){.brand-sub{display:none}}
-.head-actions{margin-left:auto;display:flex;gap:var(--sp2);align-items:center}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:26px}
+.nav-links a{color:var(--fg-mute);font-size:14.5px;font-weight:500}
+.nav-links a:hover{color:var(--fg-strong);text-decoration:none}
+.nav-links .btn{padding:10px 17px;font-size:13.5px}
+@media(max-width:820px){.nav-links a:not(.btn){display:none}}
 
-/* ============ stats ============ */
-.strip{
-  display:grid;grid-template-columns:repeat(4,1fr);
-  border-bottom:1px solid var(--line);background:var(--s1);height:var(--h-strip);
+/* ---------- hero ---------- */
+.hero{position:relative;padding:150px 0 90px;overflow:hidden}
+#flow{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.95}
+.hero::after{
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(1000px 480px at 50% 8%, rgba(217,119,87,.10), transparent 68%),
+    linear-gradient(180deg, transparent 0%, transparent 52%, var(--bg) 96%);
 }
-.stat{padding:13px var(--sp5);border-right:1px solid var(--line-soft);min-width:0}
-.stat:last-child{border-right:none}
-.stat-v{font-size:22px;font-weight:600;color:var(--fg-strong);margin-top:5px;letter-spacing:-.02em;
-  display:flex;align-items:baseline;gap:5px}
-.stat-v u{font:400 12px/1 'Space Grotesk',sans-serif;color:var(--fg-faint);text-decoration:none}
-.meter{display:flex;height:6px;margin-top:11px;border-radius:3px;overflow:hidden;background:var(--line-soft);gap:1px}
-.meter i{display:block;height:100%;transition:width .5s var(--ease)}
-.legend{display:flex;gap:var(--sp3);margin-top:7px;flex-wrap:wrap}
-.legend span{font-size:11px;color:var(--fg-mute);display:inline-flex;align-items:center;gap:5px}
-.legend b{color:var(--fg);font-weight:500;font-family:'JetBrains Mono',monospace}
-.dot{width:6px;height:6px;border-radius:2px;flex:none}
-.flag{font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
-  padding:3px 6px;border-radius:var(--r-sm);background:var(--accent-glow);color:var(--accent)}
-.flag.cold{background:var(--s2);color:var(--fg-faint)}
-@media(max-width:1100px){
-  .strip{grid-template-columns:repeat(2,1fr);height:auto}
-  .stat{border-bottom:1px solid var(--line-soft)}
+.hero .wrap{position:relative;z-index:2}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 15px;border-radius:100px;border:1px solid var(--line);
+  background:rgba(34,28,26,.7);font-size:13px;color:var(--fg-mute);margin-bottom:26px;
 }
-@media(max-width:560px){.strip{grid-template-columns:1fr}.stat{padding:11px var(--sp4)}}
-
-/* ============ shell ============ */
-.shell{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - var(--h-head) - var(--h-strip));}
-@media(max-width:1100px){.shell{height:auto;min-height:60vh}}
-@media(max-width:900px){.shell{grid-template-columns:1fr}}
-
-/* ============ list ============ */
-.pane-list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--bg)}
-.pane-head{
-  display:flex;align-items:center;gap:var(--sp3);padding:11px var(--sp4) 11px var(--sp5);
-  border-bottom:1px solid var(--line-soft);flex:none;
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;
+  box-shadow:0 0 0 3px var(--accent-glow)}
+h1{
+  font-size:clamp(34px,6.2vw,60px);line-height:1.07;font-weight:700;
+  letter-spacing:-.035em;color:var(--fg-strong);max-width:15ch;
 }
-.count{margin-left:auto;font:500 11px/1 'JetBrains Mono',monospace;color:var(--fg-faint)}
-.seg{display:flex;gap:2px;padding:2px;background:var(--s1);border-radius:var(--r-md);border:1px solid var(--line-soft)}
-.seg button{
-  background:transparent;border:none;padding:5px 9px;border-radius:var(--r-sm);
-  font-size:11.5px;color:var(--fg-mute);
+h1 span{
+  background:linear-gradient(100deg,var(--accent) 0%,#EFA282 55%,var(--accent) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.seg button:hover{background:var(--s2);color:var(--fg)}
-.seg button[aria-pressed="true"]{background:var(--s3);color:var(--fg-strong)}
+.lede{margin-top:24px;font-size:clamp(16px,2.1vw,19px);color:var(--fg-mute);max-width:56ch;line-height:1.62}
+.hero-cta{margin-top:36px;display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{margin-top:22px;font-size:13.5px;color:var(--fg-faint);display:flex;align-items:center;gap:8px}
 
-.list{overflow-y:auto;flex:1;min-height:0;scroll-behavior:smooth}
-@media(max-width:900px){.list{max-height:52vh}}
+/* ---------- sections ---------- */
+section{padding:88px 0;position:relative}
+.sec-head{max-width:62ch;margin-bottom:48px}
+h2{font-size:clamp(25px,3.6vw,36px);line-height:1.18;font-weight:600;letter-spacing:-.03em;
+  color:var(--fg-strong);margin-top:14px}
+.sec-head p{margin-top:16px;color:var(--fg-mute);font-size:16.5px}
 
-.row{
-  position:relative;width:100%;text-align:left;display:grid;
-  grid-template-columns:1fr auto;gap:var(--sp3);align-items:center;
-  padding:13px var(--sp5) 13px calc(var(--sp5) - 3px);
-  border:none;border-bottom:1px solid var(--line-soft);border-radius:0;
-  background:transparent;cursor:pointer;transition:background .14s var(--ease);
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--line) 18%,var(--line) 82%,transparent)}
+
+/* problem — split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+@media(max-width:880px){.split{grid-template-columns:1fr;gap:36px}}
+.quote{
+  border-left:3px solid var(--accent-2);padding:6px 0 6px 24px;
+  font-size:17.5px;line-height:1.75;color:var(--fg);
 }
-.row::before{
-  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--low);
-  opacity:.65;transition:opacity .14s var(--ease),width .14s var(--ease);
+.quote b{color:var(--fg-strong);font-weight:600}
+.math{
+  background:var(--s1);border:1px solid var(--line-soft);border-radius:var(--r-lg);
+  padding:30px 32px;
 }
-.row.medium::before{background:var(--med)}
-.row.high::before{background:var(--high)}
-.row:hover{background:var(--s1)}
-.row[aria-current="true"]{background:var(--s2)}
-.row[aria-current="true"]::before{opacity:1;width:4px}
-.row-meta{display:flex;align-items:center;gap:var(--sp2);min-width:0}
-.row-id{font:600 12px/1 'JetBrains Mono',monospace;color:var(--fg)}
-.row-time{font-size:11.5px;color:var(--fg-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-rules{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.row-right{text-align:right;flex:none}
-.row-score{font:600 17px/1 'JetBrains Mono',monospace;color:var(--fg-strong);letter-spacing:-.02em}
-.row-sev{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-faint);margin-top:5px}
-.row.high .row-sev{color:var(--high)}
-.row.medium .row-sev{color:var(--med)}
+.math-row{display:flex;align-items:baseline;justify-content:space-between;gap:18px;
+  padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.math-row:last-child{border-bottom:none;padding-bottom:0}
+.math-row:first-child{padding-top:0}
+.math-k{color:var(--fg-mute);font-size:14.5px}
+.math-v{font:600 21px/1 'JetBrains Mono',monospace;color:var(--fg-strong);letter-spacing:-.02em;white-space:nowrap}
+.math-v.hot{color:var(--accent);font-size:25px}
 
-/* skeleton */
-.sk{padding:13px var(--sp5);border-bottom:1px solid var(--line-soft)}
-.sk i{display:block;height:9px;border-radius:3px;background:linear-gradient(90deg,var(--s1) 25%,var(--s2) 50%,var(--s1) 75%);
-  background-size:220% 100%;animation:sheen 1.35s linear infinite}
-.sk i+i{margin-top:9px}
-@keyframes sheen{0%{background-position:120% 0}100%{background-position:-120% 0}}
-
-/* ============ detail ============ */
-.pane-detail{overflow-y:auto;min-height:0;padding:var(--sp5) var(--sp6) var(--sp7)}
-@media(max-width:900px){
-  .pane-detail{
-    position:fixed;inset:0;z-index:40;background:var(--bg);padding:var(--sp4);
-    transform:translateX(100%);transition:transform .28s var(--ease);
-  }
-  .pane-detail.open{transform:translateX(0)}
-  .back{display:inline-flex!important;margin-bottom:var(--sp4)}
-}
-.back{display:none}
-
-.state{max-width:400px;padding:var(--sp7) 0;color:var(--fg-mute);font-size:13.5px}
-.state svg{width:26px;height:26px;stroke:var(--fg-faint);margin-bottom:var(--sp3)}
-.state b{display:block;color:var(--fg);font-size:15px;font-weight:600;margin-bottom:6px}
-.state.error svg,.state.error b{color:var(--high);stroke:var(--high)}
-
-.d-head{display:flex;align-items:center;gap:var(--sp3);flex-wrap:wrap;margin-bottom:var(--sp5)}
-.d-head h1{font-size:21px;font-weight:600;color:var(--fg-strong);letter-spacing:-.025em}
-.d-head .score{font:600 13px/1 'JetBrains Mono',monospace;color:var(--fg-mute)}
-
-.facts{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
-  gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);
-  border-radius:var(--r-lg);overflow:hidden;
-}
-.fact{background:var(--s1);padding:12px 15px;min-width:0}
-.fact-v{margin-top:5px;color:var(--fg-strong);font-size:14.5px;font-weight:500;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fact-v.big{font-size:18px;letter-spacing:-.02em}
-.fact-v.dim{color:var(--fg-faint);font-weight:400}
-
-h2{margin:var(--sp6) 0 var(--sp3);font:600 10.5px/1 'Space Grotesk',sans-serif;
-  letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint);
-  display:flex;align-items:center;gap:var(--sp3)}
-h2::after{content:'';flex:1;height:1px;background:var(--line-soft)}
-
-/* signature — cited explanation */
-.expl{
-  position:relative;padding:var(--sp4) var(--sp5);
-  background:linear-gradient(180deg,#1B1513 0%,var(--s1) 100%);
-  border:1px solid var(--line-soft);border-radius:var(--r-lg);
-  border-left:3px solid var(--accent-2);
-  white-space:pre-wrap;font-size:14.5px;line-height:1.78;color:var(--fg);
-  animation:rise .32s var(--ease) both;
-}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.expl mark{
-  background:var(--accent-glow);color:var(--accent);
-  font:600 12px/1 'JetBrains Mono',monospace;
-  padding:2px 5px;border-radius:3px;white-space:nowrap;
-}
-.meta{margin-top:var(--sp3);display:flex;gap:var(--sp4);flex-wrap:wrap;font-size:11.5px;color:var(--fg-faint)}
-.meta span{display:inline-flex;align-items:center;gap:5px}
-
-.sources{display:flex;flex-direction:column;gap:1px;background:var(--line-soft);
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);
   border:1px solid var(--line-soft);border-radius:var(--r-lg);overflow:hidden}
-.src{background:var(--s1);padding:11px 15px;display:grid;
-  grid-template-columns:auto 1fr auto;gap:var(--sp3);align-items:center;
-  transition:background .14s var(--ease)}
-.src:hover{background:var(--s2)}
-.src-tag{font:700 11px/1 'JetBrains Mono',monospace;width:26px;flex:none}
-.src-tag.R{color:var(--reg)} .src-tag.P{color:var(--proc)}
-.src-name{font-size:13px;color:var(--fg);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.src-name u{text-decoration:none;color:var(--fg-faint);font-size:11.5px;margin-left:6px}
-.src-sim{display:flex;align-items:center;gap:9px;flex:none}
-.simbar{width:66px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
-.simbar i{display:block;height:100%;background:var(--accent-2);transition:width .55s var(--ease)}
-.src-num{font:500 11.5px/1 'JetBrains Mono',monospace;color:var(--fg-mute);width:40px;text-align:right}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.step{background:var(--s1);padding:28px 24px;transition:background .2s var(--ease)}
+.step:hover{background:var(--s2)}
+.step-n{font:600 12px/1 'JetBrains Mono',monospace;color:var(--accent);
+  padding:5px 9px;border:1px solid var(--accent-2);border-radius:100px;display:inline-block}
+.step h3{margin-top:18px;font-size:17px;font-weight:600;color:var(--fg-strong);letter-spacing:-.015em}
+.step p{margin-top:9px;font-size:14.5px;color:var(--fg-mute);line-height:1.6}
 
-/* ============ ask drawer ============ */
-.drawer{
-  position:fixed;left:0;right:0;bottom:0;z-index:50;
-  background:var(--s1);border-top:1px solid var(--line);box-shadow:var(--shadow);
-  transform:translateY(100%);transition:transform .3s var(--ease);
-  max-height:min(66vh,560px);display:flex;flex-direction:column;
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.nums{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.nums{grid-template-columns:1fr}}
+.num{
+  background:linear-gradient(180deg,#1B1513 0%,var(--s1) 100%);
+  border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:26px 24px;
+  transition:border-color .2s var(--ease),transform .2s var(--ease);
 }
-.drawer.open{transform:translateY(0)}
-.drawer-head{display:flex;align-items:center;gap:var(--sp3);padding:var(--sp3) var(--sp5);
-  border-bottom:1px solid var(--line-soft);flex:none}
-.drawer-body{overflow-y:auto;padding:var(--sp4) var(--sp5) var(--sp5)}
-.ask-form{display:flex;gap:var(--sp2)}
-input[type=text]{
-  flex:1;font:400 14px/1 'Space Grotesk',sans-serif;
-  background:var(--bg);color:var(--fg);border:1px solid var(--line);
-  border-radius:var(--r-md);padding:11px 14px;transition:border-color .16s var(--ease);
-}
-input[type=text]:focus{outline:none;border-color:var(--accent-2);box-shadow:0 0 0 3px var(--accent-glow)}
-input[type=text]::placeholder{color:var(--fg-faint)}
-.chips{display:flex;gap:var(--sp2);flex-wrap:wrap;margin-top:var(--sp3)}
-.chip{font-size:12px;padding:6px 11px;border-radius:100px;background:var(--s2);
-  border:1px solid var(--line-soft);color:var(--fg-mute)}
-.chip:hover{background:var(--s3);color:var(--fg)}
-.route{
-  display:inline-flex;align-items:center;gap:6px;
-  font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.08em;
-  padding:5px 9px;border-radius:100px;border:1px solid var(--line);color:var(--fg-mute);
-}
-.route.SQL_QUERY{color:var(--accent);border-color:var(--accent-2);background:var(--accent-glow)}
-.route.FALLBACK{color:var(--med);border-color:color-mix(in srgb,var(--med) 40%,transparent)}
-.sql{background:var(--bg);border:1px solid var(--line-soft);border-radius:var(--r-md);
-  padding:11px 14px;font:400 12.5px/1.6 'JetBrains Mono',monospace;color:var(--reg);
-  margin-top:var(--sp3);overflow-x:auto}
-.tbl-wrap{overflow-x:auto;margin-top:var(--sp3);border:1px solid var(--line-soft);border-radius:var(--r-md)}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--fg-faint);text-align:left;padding:9px 14px;background:var(--s2);white-space:nowrap}
-td{padding:9px 14px;border-top:1px solid var(--line-soft);color:var(--fg-strong);white-space:nowrap}
+.num:hover{border-color:var(--accent-2);transform:translateY(-2px)}
+.num-k{font:600 10.5px/1 'Space Grotesk',sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--fg-faint)}
+.num-v{margin-top:14px;font:600 30px/1 'JetBrains Mono',monospace;color:var(--fg-strong);letter-spacing:-.03em}
+.num-v em{font-style:normal;color:var(--accent)}
+.num-v u{text-decoration:none;font-size:15px;color:var(--fg-faint);margin-left:3px}
+.num-d{margin-top:11px;font-size:13.5px;color:var(--fg-mute);line-height:1.55}
 
-/* ============ toast ============ */
-.toasts{position:fixed;right:var(--sp5);bottom:var(--sp5);z-index:70;display:flex;flex-direction:column;gap:var(--sp2)}
-.toast{
-  display:flex;align-items:center;gap:9px;padding:11px 15px;border-radius:var(--r-md);
-  background:var(--s2);border:1px solid var(--line);box-shadow:var(--shadow);
-  font-size:13px;color:var(--fg);animation:pop .26s var(--ease) both;max-width:330px;
+/* demo */
+.frame{
+  border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden;background:var(--s1);
+  box-shadow:0 40px 100px -50px rgba(0,0,0,.95),0 0 0 1px rgba(217,119,87,.07);
 }
-.toast.ok{border-left:3px solid var(--accent)}
-.toast.bad{border-left:3px solid var(--high)}
-@keyframes pop{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.frame-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;
+  border-bottom:1px solid var(--line-soft);background:var(--s2)}
+.frame-bar i{width:11px;height:11px;border-radius:50%;background:var(--s3);flex:none}
+.frame-bar span{margin-left:12px;font:400 12px/1 'JetBrains Mono',monospace;color:var(--fg-faint)}
+.frame img,.frame video{display:block;width:100%;height:auto;background:var(--bg)}
+.frame-empty{
+  aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:28px;
+  color:var(--fg-faint);font-size:14px;line-height:1.7;
+}
+.frame-empty code{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);
+  background:var(--s2);padding:3px 7px;border-radius:4px}
 
-/* ============ spinner ============ */
-.wait{display:inline-flex;align-items:center;gap:9px;color:var(--fg-mute);font-size:13px}
-.spin{width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--accent);
-  border-radius:50%;animation:rot .7s linear infinite;flex:none}
-@keyframes rot{to{transform:rotate(360deg)}}
+/* decisions */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.cards{grid-template-columns:1fr}}
+.card{background:var(--s1);border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:26px 24px}
+.card h3{font-size:17px;font-weight:600;color:var(--fg-strong);letter-spacing:-.015em;margin-bottom:12px}
+.card p{font-size:14.5px;color:var(--fg-mute);line-height:1.65}
+.card p+p{margin-top:12px}
+.card b{color:var(--fg);font-weight:500}
 
+/* stack */
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{font:500 13px/1 'JetBrains Mono',monospace;padding:9px 14px;border-radius:100px;
+  background:var(--s1);border:1px solid var(--line-soft);color:var(--fg-mute)}
+.chip:hover{border-color:var(--accent-2);color:var(--fg)}
+
+/* cta */
+.cta{
+  background:linear-gradient(180deg,#1C1513 0%,var(--s1) 100%);
+  border:1px solid var(--line);border-radius:var(--r-xl);padding:56px 44px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.cta::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(520px 220px at 50% 0%,rgba(217,119,87,.13),transparent 70%)}
+.cta > *{position:relative}
+.cta h2{max-width:22ch;margin:0 auto}
+.cta p{margin-top:16px;color:var(--fg-mute);max-width:52ch;margin-inline:auto}
+.cta .hero-cta{justify-content:center;margin-top:32px}
+
+footer{border-top:1px solid var(--line-soft);padding:36px 0;margin-top:80px}
+.foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap;color:var(--fg-faint);font-size:13.5px}
+.foot .brand{font-size:15px}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
-    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+  #flow{display:none}
 }
 </style>
 </head>
@@ -347,362 +227,432 @@ td{padding:9px 14px;border-top:1px solid var(--line-soft);color:var(--fg-strong)
 
 <svg style="display:none">
   <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></symbol>
-  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
-  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></symbol>
-  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.6c3.1-.3 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.6 16 2.5a13.4 13.4 0 0 0-7 0C6.3.6 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.4 3.8c0 5.4 3.3 6.6 6.4 7A3.4 3.4 0 0 0 9 18.1V22"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
 </svg>
 
-<header>
-  <div class="brand">
-    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#i-pulse"/></svg></span>
-    FinPulse<em>+</em>
+<nav id="nav">
+  <div class="nav-in">
+    <a href="#top" class="brand">
+      <span class="mark"><svg viewBox="0 0 24 24"><use href="#i-pulse"/></svg></span>
+      FinPulse<em>+</em>
+    </a>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#how">Necə işləyir</a>
+      <a href="#results">Nəticələr</a>
+      <a href="#demo">Demo</a>
+      <a href="/app" class="btn btn-primary">Konsolu aç <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
   </div>
-  <div class="brand-sub">Tranzaksiya monitorinqi · anomaliya və mənbəli əsaslandırma</div>
-  <div class="head-actions">
-    <button id="b-ask"><svg class="icon"><use href="#i-ask"/></svg>Sual ver</button>
-    <button id="b-refresh" class="btn-ghost" title="Yenilə" aria-label="Yenilə"><svg class="icon"><use href="#i-refresh"/></svg></button>
-    <button id="b-import" class="btn-primary"><svg class="icon"><use href="#i-plus"/></svg>Tranzaksiya çək</button>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <canvas id="flow" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="badge"><i></i>AI Mühəndisliyi bootcamp · kurs bitirmə proyekti</div>
+    <h1>Şübhəli tranzaksiyanı tapmaq <span>qaydadır.</span> Onu əsaslandırmaq iş günüdür.</h1>
+    <p class="lede">
+      FinPulse+ bank monitorinq analitikinin sənədləşdirmə işini avtomatlaşdırır: anomaliyanı
+      deterministik qaydalarla tapır, sonra hansı tənzimləyici qaydanı və hansı daxili proseduru
+      pozduğunu <b style="color:var(--fg);font-weight:500">mənbə göstərərək</b> izah edir.
+    </p>
+    <div class="hero-cta">
+      <a href="/app" class="btn btn-primary">Konsolu aç <svg class="icon"><use href="#i-arrow"/></svg></a>
+      <a href="#demo" class="btn">Demonu izlə</a>
+      <a href="https://github.com" target="_blank" rel="noopener" class="btn">
+        <svg class="icon"><use href="#i-github"/></svg>GitHub
+      </a>
+    </div>
+    <div class="hero-note">
+      <svg class="icon" style="width:15px;height:15px"><use href="#i-terminal"/></svg>
+      <span class="mono">docker compose up -d</span> — dörd konteyner, pullu bulud asılılığı yoxdur
+    </div>
   </div>
 </header>
 
-<section class="strip" id="strip" aria-label="Ümumi göstəricilər"></section>
-
-<main class="shell">
-  <div class="pane-list">
-    <div class="pane-head">
-      <span class="eyebrow">Alert-lər</span>
-      <div class="seg" role="group" aria-label="Severity filtri">
-        <button data-sev="" aria-pressed="true">Hamısı</button>
-        <button data-sev="high" aria-pressed="false">High</button>
-        <button data-sev="medium" aria-pressed="false">Medium</button>
-        <button data-sev="low" aria-pressed="false">Low</button>
-      </div>
-      <span class="count" id="count"></span>
+<!-- ================= PROBLEM ================= -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Problem</span>
+      <h2>Analitik qaydanı bilir. Vaxtı yeyən sənədləşdirmədir.</h2>
     </div>
-    <div class="list" id="list" role="listbox" aria-label="Alert siyahısı" tabindex="0"></div>
+    <div class="split">
+      <div class="quote">
+        Monitorinq şöbəsində sistem gündə 50 şübhəli tranzaksiya göstərir.
+        Analitik hansı qaydanın pozulduğunu <b>bilir</b> — gecə saatı, qeyri-adi məbləğ, yeni ölkə.
+        <br><br>
+        Problem odur ki, hər hadisə üçün 200 səhifəlik qaydalar toplusunu açıb müvafiq bəndi tapmalı,
+        daxili prosedura görə növbəti addımı yazmalı və sənədi rəhbərliyə təqdim etməlidir.
+        <br><br>
+        <b>Qərar 2 dəqiqəlikdir. Sənədləşdirmə 13 dəqiqə.</b>
+      </div>
+      <div class="math">
+        <div class="math-row"><span class="math-k">Bir hadisəyə sərf olunan vaxt</span><span class="math-v">15 dəq</span></div>
+        <div class="math-row"><span class="math-k">Gündəlik hadisə sayı</span><span class="math-v">50</span></div>
+        <div class="math-row"><span class="math-k">Gündə itən vaxt</span><span class="math-v">12.5 saat</span></div>
+        <div class="math-row"><span class="math-k">FinPulse+ ilə əsaslandırma</span><span class="math-v hot">1.2 san</span></div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <div class="pane-detail" id="detail"></div>
-</main>
+<div class="wrap"><div class="rule"></div></div>
 
-<aside class="drawer" id="drawer" aria-label="Sual paneli">
-  <div class="drawer-head">
-    <span class="eyebrow">Sual ver</span>
-    <button class="btn-ghost" id="b-close" style="margin-left:auto" aria-label="Bağla"><svg class="icon"><use href="#i-close"/></svg></button>
+<!-- ================= HOW ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Necə işləyir</span>
+      <h2>Dörd addım — biri qəsdən AI-siz</h2>
+      <p>Anomaliya aşkarlanması deterministikdir. Eyni tranzaksiya hər dəfə eyni nəticəni verməlidir,
+         çünki regulator «niyə» soruşanda «model belə dedi» cavab deyil.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <span class="step-n">01</span>
+        <h3>Tranzaksiya axını</h3>
+        <p>Adapter qatı dörd mənbədən data gətirir və hamısını vahid formaya salır. PostgreSQL-ə yazılır.</p>
+      </div>
+      <div class="step reveal">
+        <span class="step-n">02</span>
+        <h3>Deterministik qaydalar</h3>
+        <p>Dörd çəkili qayda: gecə saatı, hesabın öz tarixçəsinə nisbətən böyük məbləğ, yeni ölkə, yuvarlaq məbləğ. <b style="color:var(--fg)">LLM yoxdur.</b></p>
+      </div>
+      <div class="step reveal">
+        <span class="step-n">03</span>
+        <h3>Cross-retrieval</h3>
+        <p>İki sənəd kolleksiyasında <b style="color:var(--fg)">ayrı-ayrı</b> axtarış: tənzimləyici qaydalar və daxili prosedurlar. Hər birindən ən yaxşı 2 nəticə.</p>
+      </div>
+      <div class="step reveal">
+        <span class="step-n">04</span>
+        <h3>Mənbəli əsaslandırma</h3>
+        <p>LLM cavabı <span class="mono" style="color:var(--accent)">[R1]</span> <span class="mono" style="color:var(--accent)">[P1]</span> istinadları ilə yazır. Hər mənbə bazada saxlanılır — auditə açıqdır.</p>
+      </div>
+    </div>
   </div>
-  <div class="drawer-body">
-    <div class="ask-form">
-      <input type="text" id="q" placeholder="Rəqəm və ya qayda soruşun…" autocomplete="off">
-      <button class="btn-primary" id="b-send">Soruş</button>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- ================= RESULTS ================= -->
+<section id="results">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ölçülmüş nəticələr</span>
+      <h2>İddia yox — işlək sistemdən götürülmüş rəqəmlər</h2>
+    </div>
+    <div class="nums">
+      <div class="num reveal">
+        <div class="num-k">Redis keşi</div>
+        <div class="num-v">194 <u>ms</u> → <em>&lt;1</em> <u>ms</u></div>
+        <div class="num-d">Dashboard aqreqasiyası. İmport-dan sonra açıq invalidasiya — TTL tək başına 5 dəqiqə köhnə rəqəm göstərərdi.</div>
+      </div>
+      <div class="num reveal">
+        <div class="num-k">Sənəd yenidən yüklənməsi</div>
+        <div class="num-v">10 072 → <em>25</em> <u>ms</u></div>
+        <div class="num-d">SHA-256 müqayisəsi. Dəyişməyən fayl üçün embedding ümumiyyətlə hesablanmır.</div>
+      </div>
+      <div class="num reveal">
+        <div class="num-k">LLM fallback zənciri</div>
+        <div class="num-v">4 <u>provayder</u></div>
+        <div class="num-d">Groq 1.2 s · NVIDIA 20.3 s. Açar qəsdən pozularaq sınaqdan keçirilib — sistem dayanmadı.</div>
+      </div>
+      <div class="num reveal">
+        <div class="num-k">Cross-retrieval eval</div>
+        <div class="num-v"><em>10</em>/10</div>
+        <div class="num-d">10 sualın hamısında hər iki kolleksiyadan nəticə gəldi. Reranker əlavə olunanda eyni dəstlə ölçüləcək.</div>
+      </div>
+      <div class="num reveal">
+        <div class="num-k">Router yolları</div>
+        <div class="num-v">1.7 / 11 / 0.6 <u>san</u></div>
+        <div class="num-d">SQL · RAG · fallback. Fallback cavabı uydurmur — «mənbələrdə tapılmadı» yazır.</div>
+      </div>
+      <div class="num reveal">
+        <div class="num-k">Prompt v1 → v2</div>
+        <div class="num-v">3 → <em>1</em></div>
+        <div class="num-d">«Wolt» üç fərqli kateqoriyaya bölünürdü. Problem promptun ifadəsində deyil, kateqoriya siyahısında idi.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- ================= DEMO ================= -->
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Demo</span>
+      <h2>Alert-dən mənbəli əsaslandırmaya — üç klik</h2>
+      <p>Konsol lokal olaraq <span class="mono">localhost:8000/app</span> ünvanında işləyir.</p>
+    </div>
+
+    <div class="frame reveal">
+      <div class="frame-bar">
+        <i></i><i></i><i></i>
+        <span>localhost:8000/app</span>
+      </div>
+      <img src="/demo.gif" alt="FinPulse+ konsolu — alert-dən mənbəli əsaslandırmaya">
+    </div>
+
+    <div class="hero-cta" style="margin-top:28px">
+      <a href="/app" class="btn btn-primary">Konsolu aç <svg class="icon"><use href="#i-arrow"/></svg></a>
+      <a href="/docs" class="btn">API sənədləri</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- ================= DECISIONS ================= -->
+<section id="decisions">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Arxitektura qərarları</span>
+      <h2>Hər qərarın səbəbi və qəbul edilmiş güzəşti var</h2>
+    </div>
+    <div class="cards">
+      <div class="card reveal">
+        <h3>LLM anomaliya tapmır</h3>
+        <p>Eyni tranzaksiya iki dəfə fərqli nəticə verməməlidir. Qaydalar açıq və çəkilidir, alert sətrində saxlanılır.</p>
+        <p class="muted"><b>Güzəşt:</b> qaydalar yalnız əvvəlcədən düşünülmüş naxışları tutur. Öyrənən detektor yeni naxış tapa bilər — amma auditə bağlı olar.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Cross-retrieval, top-k yox</h3>
+        <p>Oxşarlıq balları 0.02–0.03 fərqlə sıxılır. Adi top-4 seçimi dörd nəticəni bir kolleksiyadan gətirə bilər — cavabın yarısı səssizcə itər.</p>
+        <p class="muted"><b>Prinsip:</b> məhsulun struktur vədi varsa, onu alqoritmə zorla saldırmaq lazımdır.</p>
+      </div>
+      <div class="card reveal">
+        <h3>pgvector, ayrıca vektor DB yox</h3>
+        <p>Vektorlar tranzaksiyalarla eyni bazadadır. Mənbə sorğuları adi <span class="mono" style="font-size:13px">JOIN</span>-dır.</p>
+        <p class="muted"><b>Güzəşt:</b> Qdrant-ın filtrləmə performansı. Bir neçə min chunk-da fərq ölçülə bilmir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<!-- ================= STACK ================= -->
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Stack</span>
+      <h2>Hamısı lokal Docker mühitində</h2>
+      <p>Pullu bulud asılılığı yoxdur. Embedding modeli konteynerin içində, CPU-da işləyir.</p>
     </div>
     <div class="chips">
-      <button class="chip">Neçə alert var?</button>
-      <button class="chip">High severity alert-lərin sayı</button>
-      <button class="chip">Gecə saatı əməliyyatları üçün tələb nədir?</button>
-      <button class="chip">Alert-ə neçə saat ərzində baxılmalıdır?</button>
+      <span class="chip">FastAPI</span>
+      <span class="chip">Pydantic v2</span>
+      <span class="chip">PostgreSQL 16</span>
+      <span class="chip">pgvector · HNSW</span>
+      <span class="chip">SQLAlchemy 2.x</span>
+      <span class="chip">Alembic</span>
+      <span class="chip">Redis</span>
+      <span class="chip">n8n</span>
+      <span class="chip">sentence-transformers</span>
+      <span class="chip">multilingual-e5-small</span>
+      <span class="chip">Groq</span>
+      <span class="chip">NVIDIA</span>
+      <span class="chip">Gemini</span>
+      <span class="chip">Cerebras</span>
+      <span class="chip">Docker Compose</span>
     </div>
-    <div id="ask-out" style="margin-top:var(--sp4)"></div>
+
+    <div class="cards" style="margin-top:40px">
+      <div class="card reveal">
+        <h3><svg class="icon" style="vertical-align:-3px;margin-right:7px"><use href="#i-lock"/></svg>SQL təhlükəsizliyi</h3>
+        <p>LLM SQL yazır, amma birbaşa icra olunmur: yalnız <span class="mono" style="font-size:13px">SELECT</span>, qadağan olunmuş açar sözlər, çox ifadə yoxlaması, məcburi <span class="mono" style="font-size:13px">LIMIT</span>.</p>
+        <p class="muted"><b>Bilinən məhdudiyyət:</b> sorğu hazırda yazma hüquqlu istifadəçi ilə qaçır. Production-da ayrıca read-only rol lazımdır.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Avtomatlaşdırma</h3>
+        <p>Üç n8n workflow: cədvəl üzrə import, kateqoriyalaşdırma, xəta işləyicisi. HTTP node-larda təkrar cəhd və ayrıca xəta qolu var.</p>
+        <p class="muted">API sınsa sistem dayanmır — error branch işə düşür, Error Trigger isə tutulmamış xətaları toplayır.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Ölçülə bilən RAG</h3>
+        <p>10 sual + gözlənilən mənbə cütlüyü <span class="mono" style="font-size:13px">eval/questions.yaml</span> faylındadır.</p>
+        <p class="muted">Reranker əlavə olunanda təsiri təxminlə yox, eyni dəstlə ölçüləcək.</p>
+      </div>
+    </div>
   </div>
-</aside>
+</section>
 
-<div class="toasts" id="toasts"></div>
+<!-- ================= CTA ================= -->
+<section>
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2>Bu proyekt anomaliya tapmaq haqqında deyil — onu əsaslandırmaq haqqındadır.</h2>
+      <p>Birincisi qaydadır. İkincisi iş günüdür.</p>
+      <div class="hero-cta">
+        <a href="/app" class="btn btn-primary">Konsolu aç <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <a href="https://github.com" target="_blank" rel="noopener" class="btn">
+          <svg class="icon"><use href="#i-github"/></svg>Mənbə kodu
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
 
+<footer>
+  <div class="wrap foot">
+    <a href="#top" class="brand">
+      <span class="mark"><svg viewBox="0 0 24 24"><use href="#i-pulse"/></svg></span>
+      FinPulse<em>+</em>
+    </a>
+    <span>AI Mühəndisliyi bootcamp · kurs bitirmə proyekti</span>
+    <span style="margin-left:auto" class="mono">2026</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const nf = new Intl.NumberFormat('az-AZ',{minimumFractionDigits:2,maximumFractionDigits:2});
-const money = n => nf.format(Number(n));
-const when = s => new Date(s).toLocaleString('az-AZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const esc = s => String(s ?? '').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const icon = n => `<svg class="icon"><use href="#i-${n}"/></svg>`;
-const wait = t => `<span class="wait"><span class="spin"></span>${t}</span>`;
-const isNarrow = () => matchMedia('(max-width:900px)').matches;
+/* ---------- nav ---------- */
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('stuck', scrollY > 12), {passive:true});
 
-let alerts = [], sevFilter = '', selected = null;
+/* ---------- reveal ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}), {threshold:.14});
+document.querySelectorAll('.reveal').forEach((el,i) => {
+  el.style.transitionDelay = `${(i % 6) * 55}ms`;
+  io.observe(el);
+});
 
-/* ---------- toast ---------- */
-function toast(msg, kind='ok'){
-  const el = document.createElement('div');
-  el.className = `toast ${kind}`;
-  el.innerHTML = `${icon(kind==='ok'?'inbox':'warn')}<span>${esc(msg)}</span>`;
-  $('#toasts').append(el);
-  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3600);
-}
+/* ---------- 3D transaction flow ---------- */
+(function(){
+  const canvas = document.getElementById('flow');
+  if(!window.THREE || matchMedia('(prefers-reduced-motion: reduce)').matches){ canvas.style.display='none'; return; }
 
-/* ---------- stats ---------- */
-function stripSkeleton(){
-  $('#strip').innerHTML = Array.from({length:4},()=>`
-    <div class="stat"><div class="sk" style="padding:0;border:none"><i style="width:52%"></i><i style="width:74%;height:16px"></i></div></div>`).join('');
-}
-
-async function loadStats(){
+  let renderer;
   try{
-    const d = await (await fetch('/stats/summary')).json();
-    const sev = d.alerts_by_severity || {};
-    const tot = (sev.low||0)+(sev.medium||0)+(sev.high||0);
-    const w = k => tot ? ((sev[k]||0)/tot*100).toFixed(1) : 0;
-    const top = (d.top_countries||[])[0];
+    renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  }catch(e){ canvas.style.display='none'; return; }
 
-    $('#strip').innerHTML = `
-      <div class="stat">
-        <div class="eyebrow">Tranzaksiya</div>
-        <div class="stat-v mono">${d.total_transactions}</div>
-      </div>
-      <div class="stat">
-        <div class="eyebrow">Ümumi məbləğ</div>
-        <div class="stat-v mono">${money(d.total_amount)}<u>AZN</u></div>
-      </div>
-      <div class="stat">
-        <div class="eyebrow">Alert paylanması</div>
-        <div class="meter" role="img" aria-label="high ${sev.high||0}, medium ${sev.medium||0}, low ${sev.low||0}">
-          <i style="width:${w('high')}%;background:var(--high)"></i>
-          <i style="width:${w('medium')}%;background:var(--med)"></i>
-          <i style="width:${w('low')}%;background:var(--low)"></i>
-        </div>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--high)"></i>high <b>${sev.high||0}</b></span>
-          <span><i class="dot" style="background:var(--med)"></i>medium <b>${sev.medium||0}</b></span>
-          <span><i class="dot" style="background:var(--low)"></i>low <b>${sev.low||0}</b></span>
-        </div>
-      </div>
-      <div class="stat">
-        <div class="eyebrow">Xülasə sorğusu</div>
-        <div class="stat-v mono">${d.latency_ms}<u>ms</u>
-          <span class="flag ${d.cached?'':'cold'}">${d.cached?'keşdən':'bazadan'}</span>
-        </div>
-        ${top ? `<div class="legend" style="margin-top:9px"><span>ən aktiv ölkə <b>${esc(top.country)}</b> · <b>${top.tx_count}</b> əməliyyat</span></div>` : ''}
-      </div>`;
-  }catch{
-    $('#strip').innerHTML = `<div class="stat"><div class="eyebrow">Statistika</div>
-      <div class="stat-v" style="font-size:14px;color:var(--high)">Yüklənmədi</div></div>`;
+  const host = canvas.parentElement;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 300);
+  camera.position.set(0, 0, 42);
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+  /* --- tranzaksiya axını: zolaqlar boyunca hərəkət edən nöqtələr --- */
+  const LANES = 9;
+  const PER_LANE = 46;
+  const N = LANES * PER_LANE;
+  const SPAN = 62;          // sol-sağ uzunluq
+  const FLAG_RATE = 0.055;  // ~5.5% işarələnir — real anomaliya nisbəti
+
+  const pos    = new Float32Array(N * 3);
+  const speed  = new Float32Array(N);
+  const flag   = new Uint8Array(N);
+  const seed   = new Float32Array(N);
+
+  for(let i = 0; i < N; i++){
+    const lane = Math.floor(i / PER_LANE);
+    const t = (lane / (LANES - 1)) - 0.5;             // -0.5 … 0.5
+    pos[i*3]     = (Math.random() - 0.5) * SPAN;
+    pos[i*3 + 1] = t * 26 + (Math.random() - 0.5) * 1.6;
+    pos[i*3 + 2] = -Math.abs(t) * 16 - Math.random() * 6;
+    speed[i]     = 0.055 + Math.random() * 0.075;
+    flag[i]      = Math.random() < FLAG_RATE ? 1 : 0;
+    seed[i]      = Math.random() * Math.PI * 2;
   }
-}
 
-/* ---------- list ---------- */
-async function loadAlerts(){
-  $('#list').innerHTML = Array.from({length:7},()=>`
-    <div class="sk"><i style="width:${40+Math.random()*30}%"></i><i style="width:${55+Math.random()*25}%"></i></div>`).join('');
-  $('#count').textContent = '';
+  /* iki ayrı bulud: adi axın (sönük) və işarələnmiş (terrakota) */
+  function cloud(indices, color, size, opacity){
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(indices.length * 3), 3));
+    const m = new THREE.PointsMaterial({
+      color, size, transparent:true, opacity,
+      sizeAttenuation:true, depthWrite:false, blending:THREE.AdditiveBlending
+    });
+    const p = new THREE.Points(g, m);
+    p.userData.idx = indices;
+    scene.add(p);
+    return p;
+  }
 
-  try{
-    alerts = await (await fetch(`/alerts?limit=60${sevFilter?'&severity='+sevFilter:''}`)).json();
-    $('#count').textContent = `${alerts.length}`;
+  const normalIdx = [], flagIdx = [];
+  for(let i = 0; i < N; i++) (flag[i] ? flagIdx : normalIdx).push(i);
 
-    if(!alerts.length){
-      $('#list').innerHTML = `<div class="state" style="padding:var(--sp6) var(--sp5)">
-        ${icon('inbox')}<b>Bu filtrlə alert yoxdur</b>
-        Filtri dəyişin və ya yeni tranzaksiya çəkin — qaydalar avtomatik işləyəcək.</div>`;
-      return;
+  const normal  = cloud(normalIdx, 0x6F8598, 0.42, 0.40);
+  const flagged = cloud(flagIdx,   0xD97757, 1.05, 0.95);
+
+  /* zolaq xətləri — axının istiqamətini bildirir */
+  const lineMat = new THREE.LineBasicMaterial({color:0xD97757, transparent:true, opacity:0.055});
+  for(let lane = 0; lane < LANES; lane++){
+    const t = (lane / (LANES - 1)) - 0.5;
+    const y = t * 26, z = -Math.abs(t) * 16;
+    const g = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-SPAN/2, y, z), new THREE.Vector3(SPAN/2, y, z)
+    ]);
+    scene.add(new THREE.Line(g, lineMat));
+  }
+
+  /* siçan parallaksı */
+  const mouse = {x:0, y:0}, target = {x:0, y:0};
+  addEventListener('pointermove', e => {
+    target.x = (e.clientX / innerWidth  - 0.5) * 2;
+    target.y = (e.clientY / innerHeight - 0.5) * 2;
+  }, {passive:true});
+
+  function resize(){
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  let running = true;
+  new IntersectionObserver(es => running = es[0].isIntersecting).observe(host);
+
+  let clock = 0;
+  function frame(){
+    requestAnimationFrame(frame);
+    if(!running) return;
+    clock += 0.016;
+
+    /* nöqtələri sağa sürüşdür, kənara çatanda sola qaytar */
+    for(let i = 0; i < N; i++){
+      pos[i*3] += speed[i] * (flag[i] ? 0.55 : 1);      // işarələnmiş yavaşlayır — "saxlanılır"
+      if(pos[i*3] > SPAN/2) pos[i*3] = -SPAN/2;
     }
 
-    $('#list').innerHTML = alerts.map(a=>`
-      <button class="row ${a.severity}" data-id="${a.id}" role="option" aria-current="false">
-        <div>
-          <div class="row-meta">
-            <span class="row-id">#${a.id}</span>
-            <span class="row-time">${when(a.created_at)}</span>
-          </div>
-          <div class="row-rules">${a.rule_codes.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>
-        </div>
-        <div class="row-right">
-          <div class="row-score">${a.score}</div>
-          <div class="row-sev">${a.severity}</div>
-        </div>
-      </button>`).join('');
-
-    $$('.row').forEach(el => el.addEventListener('click', ()=>select(+el.dataset.id)));
-  }catch{
-    $('#list').innerHTML = `<div class="state error" style="padding:var(--sp6) var(--sp5)">
-      ${icon('warn')}<b>Alert-lər yüklənmədi</b>API cavab vermir. Konteynerlərin işlədiyini yoxlayın.</div>`;
-  }
-}
-
-/* keyboard navigation */
-$('#list').addEventListener('keydown', e=>{
-  if(!['ArrowDown','ArrowUp'].includes(e.key) || !alerts.length) return;
-  e.preventDefault();
-  const i = alerts.findIndex(a=>a.id===selected);
-  const next = e.key==='ArrowDown' ? Math.min(i+1, alerts.length-1) : Math.max(i-1, 0);
-  select(alerts[i<0 ? 0 : next].id);
-  $(`.row[data-id="${selected}"]`)?.scrollIntoView({block:'nearest'});
-});
-
-/* ---------- detail ---------- */
-function emptyDetail(){
-  $('#detail').innerHTML = `<div class="state">${icon('inbox')}
-    <b>Alert seçilməyib</b>
-    Siyahıdan bir alert seçin. Tranzaksiya təfərrüatları, pozulan qaydalar və
-    hansı sənədə əsaslandığı burada açılacaq. Ox düymələri ilə də hərəkət edə bilərsiniz.</div>`;
-}
-
-async function select(id){
-  selected = id;
-  $$('.row').forEach(el => el.setAttribute('aria-current', String(+el.dataset.id===id)));
-  if(isNarrow()) $('#detail').classList.add('open');
-  $('#detail').innerHTML = `<div style="padding-top:var(--sp5)">${wait('Açılır')}</div>`;
-
-  try{
-    const d = await (await fetch(`/alerts/${id}`)).json();
-    const a = d.alert, t = d.transaction;
-
-    $('#detail').innerHTML = `
-      <button class="btn-ghost back" id="b-back">${icon('back')}Siyahıya qayıt</button>
-
-      <div class="d-head">
-        <h1>Alert #${a.id}</h1>
-        <span class="pill ${a.severity}">${a.severity}</span>
-        <span class="score">score ${a.score}</span>
-      </div>
-
-      <div class="facts">
-        <div class="fact"><div class="eyebrow">Məbləğ</div>
-          <div class="fact-v big mono">${money(t.amount)} <u style="font-size:12px;color:var(--fg-faint)">${esc(t.currency)}</u></div></div>
-        <div class="fact"><div class="eyebrow">Ölkə</div><div class="fact-v mono">${esc(t.country)}</div></div>
-        <div class="fact"><div class="eyebrow">Kanal</div><div class="fact-v">${esc(t.channel)}</div></div>
-        <div class="fact"><div class="eyebrow">Vaxt</div><div class="fact-v mono">${when(t.occurred_at)}</div></div>
-        <div class="fact"><div class="eyebrow">Mağaza</div>
-          <div class="fact-v ${t.merchant?'':'dim'}">${esc(t.merchant) || 'göstərilməyib'}</div></div>
-        <div class="fact"><div class="eyebrow">Kateqoriya</div>
-          <div class="fact-v ${t.category?'':'dim'}">${esc(t.category) || 'hələ təyin edilməyib'}</div></div>
-      </div>
-
-      <h2>Pozulan qaydalar</h2>
-      <div class="row-rules">${a.rule_codes.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>
-
-      <h2>Əsaslandırma</h2>
-      <div id="slot">
-        <button class="btn-primary" id="b-explain">${icon('ask')}Niyə şübhəlidir?</button>
-        <div style="margin-top:var(--sp3);font-size:12.5px;color:var(--fg-faint);max-width:440px">
-          Sistem tənzimləyici qaydalar və daxili prosedurlar arasında axtarış aparıb
-          hər iki mənbədən sitat gətirəcək.
-        </div>
-      </div>`;
-
-    $('#b-explain').addEventListener('click', ()=>explain(id));
-    $('#b-back')?.addEventListener('click', ()=>$('#detail').classList.remove('open'));
-  }catch{
-    $('#detail').innerHTML = `<div class="state error">${icon('warn')}
-      <b>Alert açılmadı</b>Sorğu uğursuz oldu. Yenilə düyməsini sınayın.</div>`;
-  }
-}
-
-const cite = s => esc(s).replace(/\[([RP]\d+)\]/g,'<mark>[$1]</mark>');
-
-async function explain(id){
-  $('#slot').innerHTML = wait('Sənədlər axtarılır, əsaslandırma yazılır');
-  try{
-    const d = await (await fetch(`/alerts/${id}/explain`,{method:'POST'})).json();
-
-    let r=0,p=0;
-    const rows = d.sources.map(s=>{
-      const isR = s.collection==='regulations';
-      const tag = isR ? `R${++r}` : `P${++p}`;
-      const sim = Number(s.similarity);
-      return `<div class="src">
-        <span class="src-tag ${isR?'R':'P'}">${tag}</span>
-        <span class="src-name">${isR?'Tənzimləyici qayda':'Daxili prosedur'}<u>chunk ${s.chunk_id}</u></span>
-        <span class="src-sim">
-          <span class="simbar"><i style="width:${(sim*100).toFixed(0)}%"></i></span>
-          <span class="src-num">${sim.toFixed(3)}</span>
-        </span></div>`;
-    }).join('');
-
-    $('#slot').innerHTML = `
-      <div class="expl">${cite(d.explanation||'')}</div>
-      <div class="meta">
-        <span>${icon('cpu')}${esc(d.provider)} · ${esc(d.model)}</span>
-        <span>${icon('clock')}<span class="mono">${d.latency_ms} ms</span></span>
-        <span>prompt ${esc(d.prompt_version)}</span>
-      </div>
-      <h2>Mənbələr</h2>
-      <div class="sources">${rows}</div>`;
-    loadAlerts();
-  }catch{
-    $('#slot').innerHTML = `<div class="state error" style="padding:0">${icon('warn')}
-      <b>Əsaslandırma alınmadı</b>Bütün LLM provayderləri cavab vermədi. Bir azdan yenidən sınayın.</div>`;
-  }
-}
-
-/* ---------- ask ---------- */
-function openDrawer(on){
-  $('#drawer').classList.toggle('open', on);
-  if(on) setTimeout(()=>$('#q').focus(), 260);
-}
-$('#b-ask').addEventListener('click', ()=>openDrawer(!$('#drawer').classList.contains('open')));
-$('#b-close').addEventListener('click', ()=>openDrawer(false));
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ openDrawer(false); $('#detail').classList.remove('open'); }});
-$$('.chip').forEach(c => c.addEventListener('click', ()=>{ $('#q').value = c.textContent; send(); }));
-$('#b-send').addEventListener('click', send);
-$('#q').addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
-
-async function send(){
-  const q = $('#q').value.trim();
-  if(q.length < 3){ $('#q').focus(); return; }
-  $('#ask-out').innerHTML = wait('Cavab hazırlanır');
-  try{
-    const d = await (await fetch('/ask',{
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({question:q})
-    })).json();
-
-    let extra = d.sql ? `<div class="sql">${esc(d.sql)}</div>` : '';
-    if(d.rows?.length){
-      const cols = Object.keys(d.rows[0]);
-      extra += `<div class="tbl-wrap"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
-        d.rows.slice(0,10).map(row=>`<tr>${cols.map(c=>`<td class="mono">${esc(row[c])}</td>`).join('')}</tr>`).join('') +
-        `</tbody></table></div>`;
+    for(const p of [normal, flagged]){
+      const arr = p.geometry.attributes.position.array;
+      const idx = p.userData.idx;
+      for(let k = 0; k < idx.length; k++){
+        const i = idx[k];
+        arr[k*3]     = pos[i*3];
+        arr[k*3 + 1] = pos[i*3 + 1] + Math.sin(clock * 0.9 + seed[i]) * 0.22;
+        arr[k*3 + 2] = pos[i*3 + 2];
+      }
+      p.geometry.attributes.position.needsUpdate = true;
     }
-    $('#ask-out').innerHTML = `
-      <span class="route ${esc(d.route)}">${esc(d.route)}</span>
-      <div class="expl" style="margin-top:var(--sp3)">${cite(d.answer)}</div>
-      ${extra}
-      <div class="meta"><span>${icon('clock')}<span class="mono">${d.latency_ms} ms</span></span></div>`;
-  }catch{
-    $('#ask-out').innerHTML = `<div class="state error" style="padding:0">${icon('warn')}
-      <b>Sual emal olunmadı</b>API cavab vermir.</div>`;
+
+    /* işarələnmiş nöqtələr nəbz vurur */
+    flagged.material.opacity = 0.72 + Math.sin(clock * 2.1) * 0.22;
+
+    mouse.x += (target.x - mouse.x) * 0.045;
+    mouse.y += (target.y - mouse.y) * 0.045;
+    camera.position.x = mouse.x * 4.5;
+    camera.position.y = -mouse.y * 2.8;
+    camera.lookAt(0, 0, -6);
+
+    renderer.render(scene, camera);
   }
-}
-
-/* ---------- actions ---------- */
-$$('.seg button').forEach(b => b.addEventListener('click', ()=>{
-  $$('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x===b)));
-  sevFilter = b.dataset.sev;
-  loadAlerts();
-}));
-
-$('#b-import').addEventListener('click', async e=>{
-  const btn = e.currentTarget, html = btn.innerHTML;
-  btn.disabled = true;
-  btn.innerHTML = `<span class="spin"></span>Çəkilir`;
-  try{
-    const d = await (await fetch('/transactions/import',{
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({source:'fake', limit:50})
-    })).json();
-    toast(`${d.imported} tranzaksiya · ${d.alerts_created} yeni alert`);
-    await refresh();
-  }catch{ toast('İmport alınmadı','bad'); }
-  finally{ btn.disabled = false; btn.innerHTML = html; }
-});
-
-$('#b-refresh').addEventListener('click', async e=>{
-  e.currentTarget.style.transition='transform .5s var(--ease)';
-  e.currentTarget.style.transform='rotate(360deg)';
-  setTimeout(()=>{ e.currentTarget.style.transform=''; e.currentTarget.style.transition=''; }, 520);
-  await refresh();
-});
-
-async function refresh(){ await Promise.all([loadStats(), loadAlerts()]); }
-
-stripSkeleton();
-emptyDetail();
-refresh();
+  frame();
+})();
 </script>
 </body>
 </html>
